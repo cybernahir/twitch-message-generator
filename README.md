@@ -6,8 +6,9 @@ Es una web estática (HTML + CSS + JS, sin build ni dependencias que instalar) q
 un mensaje de chat con el logo de la plataforma, nombre de usuario y emotes del canal, con
 efecto glow, y descargarlo como imagen PNG lista para usar en redes, miniaturas, overlays o clips.
 
-> La versión anterior (solo Twitch, color libre e insignias) queda guardada en la rama
-> `v1-solo-twitch`.
+> **Versiones:** cada versión queda marcada con un tag. `v1.0.0` es la anterior (solo Twitch,
+> color libre e insignias) y `v2.0.0` la actual (Twitch y Kick). Para ver una versión vieja:
+> `git checkout v1.0.0`, o bajar el zip desde la pestaña *Tags* de GitHub.
 
 La herramienta es privada: una edge function de Netlify pide una contraseña antes de servir
 cualquier archivo del sitio. Ver [Acceso con contraseña](#acceso-con-contraseña).
