@@ -21,7 +21,7 @@ cualquier archivo del sitio. Ver [Acceso con contraseña](#acceso-con-contraseñ
 - **Plataforma**: Twitch o Kick. Define el logo que va a la izquierda del mensaje y el color del nombre, que es el oficial de cada marca: violeta Twitch `#9146ff` y verde Kick `#53fc18`.
 - **Tamaño del texto** (12 a 48px, por defecto 20px): escala todo el mensaje, también el relleno, el glow y el logo.
 - **Tamaño del logo** (50% a 200%): agranda o achica el logo sobre su tamaño automático. Si el logo pasa el alto disponible, la caja crece.
-- **Estilo del mensaje**: fondo negro, tipografía **Montserrat** bold y glow suave en el logo, el nombre y el texto. El logo acompaña el alto del texto: en una línea es más alto que el texto; en varias, ocupa el bloque.
+- **Estilo del mensaje**: fondo negro, tipografía **Montserrat** bold, glow en el logo, el nombre y el texto, y un borde neón sutil del color de la plataforma. El logo acompaña el alto del texto: en una línea es más alto que el texto; en varias, ocupa el bloque.
 - **Insignias (badges)**: *ocultas por ahora* (`SHOW_BADGES = false` en `index.html`). El código sigue completo:
   - Insignias globales de Twitch: Streamer, Mod, VIP, Sub, Fundador, Partner, Prime, Staff, Bits, Artista y Super Mod (imágenes servidas desde el CDN oficial de Twitch).
   - Insignias de suscripción propias del canal (`icons-sub/`): 0, 2, 3, 6, 9, 12, 18, 24, 30 y 36 meses.
@@ -186,6 +186,10 @@ twitch-message-generator/
   que captura (variable CSS `--gk`); si no, el PNG saldría con un glow tres veces más fino.
 - **Logo en el PNG**: va como `<img>` con el SVG en data URL y con `width`/`height` propios.
   Como `<svg>` inline, o sin tamaño intrínseco, html2canvas lo dibuja corrido y de otro tamaño.
+- **Borde neón en el PNG**: html2canvas pinta mal los `box-shadow` internos con esquinas
+  redondeadas, así que en la captura se apagan y `drawNeon()` dibuja el borde sobre el canvas, con
+  la misma cuenta que un `box-shadow` inset. Si se cambia el desenfoque del borde en `style.css`,
+  hay que cambiar también `NEON_BLURS_EM` en `index.html`.
 - **Temas**: se manejan con el atributo `data-theme` en `<html>` y variables CSS
   (`--bg`, `--surface`, `--chat-bg`, `--purple`, etc.).
 
@@ -197,6 +201,10 @@ twitch-message-generator/
   Para insignias del canal, dejar el PNG en `icons-sub/` y apuntar `img` a esa ruta.
 - **Una plataforma**: agregar una entrada al objeto `PLATFORMS` con su color y su logo
   (`box` es la caja del dibujo en unidades del viewBox; `art` devuelve los paths).
+- **El glow de una plataforma**: se ajusta en `glow` dentro de `PLATFORMS`: color del halo,
+  desenfoque e intensidad de los dos brillos del logo, opacidad de las capas del nombre y del borde neón.
+  El violeta de Twitch es oscuro, así que su halo lleva más intensidad que el de Kick para verse
+  sobre negro. Un violeta más claro no sirve: el halo se lee blanco.
 
 ---
 
