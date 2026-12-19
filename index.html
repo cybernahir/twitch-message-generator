@@ -4,8 +4,10 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Twitch Message Creator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <title>Message Creator · Twitch y Kick</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700&display=swap" rel="stylesheet" />
     <link rel="icon" href="./favicon.ico" />
     <link rel="stylesheet" href="style.css">
 </head>
@@ -14,12 +16,11 @@
 
     <header>
         <div class="logo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M4 2L2 6v14h5v3l3-3h4l6-6V2H4zm15 11l-3 3h-4l-3 3v-3H5V4h14v9z" />
-                <rect x="10" y="7" width="2" height="5" />
-                <rect x="15" y="7" width="2" height="5" />
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16v11.5H9.5L4 20V4z" />
             </svg>
-            Twitch Message Creator
+            Message Creator
         </div>
         <div class="header-actions">
             <button class="theme-btn" onclick="toggleTheme()">
@@ -37,30 +38,42 @@
             <div class="card">
                 <div class="card-title">Configurar mensaje</div>
 
-                <div class="two-col">
-                    <div class="field">
-                        <label>Nombre de usuario</label>
-                        <input type="text" id="username" placeholder="cybernahir" value="cybernahir"
-                            oninput="render()" />
-                    </div>
-                    <div class="field">
-                        <label>Color del nombre</label>
-                        <div class="color-row">
-                            <input type="text" id="colorHex" value="#9147ff" maxlength="7" oninput="onHexInput()" />
-                            <input type="color" id="colorPicker" value="#9147ff" oninput="onPickerInput()" />
-                        </div>
-                        <div class="color-dots" id="colorDots"></div>
-                    </div>
+                <div class="field">
+                    <span class="field-label" id="platformLabel">Plataforma</span>
+                    <div class="seg" role="radiogroup" aria-labelledby="platformLabel" id="platformSeg"></div>
                 </div>
 
                 <div class="field">
-                    <label>Mensaje</label>
+                    <label for="username">Nombre de usuario</label>
+                    <input type="text" id="username" placeholder="cybernahir" value="cybernahir"
+                        oninput="render()" />
+                </div>
+
+                <div class="field">
+                    <label for="msgText">Mensaje</label>
                     <textarea id="msgText" placeholder="Escribe el mensaje..."
                         oninput="render()">Hola cromos! cyberNahirMueve cyberNahirMueve</textarea>
                 </div>
 
                 <div class="field">
-                    <label>Insignias</label>
+                    <div class="opt-head">
+                        <label class="field-label" for="fontSize">Tamaño del texto</label>
+                        <output id="fontSizeVal" for="fontSize">20px</output>
+                    </div>
+                    <input type="range" id="fontSize" class="slider" min="12" max="48" step="1" value="20" />
+                </div>
+
+                <div class="field">
+                    <div class="opt-head">
+                        <label class="field-label" for="logoScale">Tamaño del logo</label>
+                        <output id="logoScaleVal" for="logoScale">100%</output>
+                    </div>
+                    <input type="range" id="logoScale" class="slider" min="50" max="200" step="5" value="100" />
+                </div>
+
+                <!-- Insignias: ocultas por ahora. Se reactivan con SHOW_BADGES = true. -->
+                <div class="field" id="badgeField" hidden>
+                    <span class="field-label">Insignias</span>
                     <div class="badge-grid" id="badgeGrid"></div>
                 </div>
 
@@ -70,6 +83,7 @@
                     <div class="field">
                         <label>Fondo del mensaje</label>
                         <select id="bgStyle" onchange="onBgChange()">
+                            <option value="black" selected>Negro (#000)</option>
                             <option value="chat">Chat (estilo Twitch)</option>
                             <option value="dark">Negro (#0e0e10)</option>
                             <option value="transparent">Transparente (checkerboard)</option>
@@ -95,9 +109,7 @@
                         <!-- Las manijas viven fuera de #msgRender: render() reescribe su contenido
                              y html2canvas no las captura. -->
                         <div class="msg-stage" id="msgStage">
-                            <div id="msgRender">
-                                <span style="color:#6e6e83;font-size:.8rem;">Escribe algo para ver la vista previa…</span>
-                            </div>
+                            <div id="msgRender"></div>
                             <span class="rs rs-e" data-dir="e" aria-hidden="true" title="Arrastrá para cambiar el ancho"></span>
                             <span class="rs rs-s" data-dir="s" aria-hidden="true" title="Arrastrá para cambiar el alto"></span>
                             <span class="rs rs-se" data-dir="se" aria-hidden="true" title="Arrastrá para cambiar ancho y alto"></span>
@@ -113,7 +125,7 @@
                             <div class="size-row">
                                 <label class="num">
                                     <span>Ancho</span>
-                                    <input type="number" id="boxW" min="60" step="1" inputmode="numeric" aria-label="Ancho en píxeles" />
+                                    <input type="number" id="boxW" min="120" step="1" inputmode="numeric" aria-label="Ancho en píxeles" />
                                 </label>
                                 <span class="size-x">×</span>
                                 <label class="num">
@@ -127,9 +139,9 @@
                         <div class="opt-group">
                             <div class="opt-head">
                                 <label class="opt-label" for="radius">Esquinas</label>
-                                <output id="radiusVal" for="radius">12px</output>
+                                <output id="radiusVal" for="radius">32px</output>
                             </div>
-                            <input type="range" id="radius" class="slider" min="0" max="40" step="1" value="12" />
+                            <input type="range" id="radius" class="slider" min="0" max="80" step="1" value="32" />
                         </div>
                     </div>
                 </div>
@@ -146,18 +158,44 @@
         </div>
 
     </div>
-    <div style="position: fixed;bottom: 20px;left:50%;transform:translate(-50%)">
+    <div class="credit">
         Generated by <span style="color: #ff95ca;" class="neon">cyberteo19</span>
     </div>
     <div class="toast" id="toast"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
-        const PRESET_COLORS = [
-            '#ff4500', '#ff6b35', '#ff69b4', '#ff0000',
-            '#1e90ff', '#00b4d8', '#00c896', '#9147ff',
-            '#ffd700', '#ffffff'
-        ];
+        // Cada plataforma define el logo del mensaje y el color del nombre (color oficial de marca).
+        const PLATFORMS = {
+            twitch: {
+                label: 'Twitch', color: '#9146ff',
+                // Caja del dibujo en unidades del viewBox: x, y, ancho, alto.
+                box: [1.714, 0, 20.572, 24],
+                art: (c, glow) =>
+                    `<path ${glow} fill="${c}" d="M6 0 1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0Z"/>` +
+                    `<path fill="#fff" d="M20.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>` +
+                    `<path fill="${c}" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714z"/>`,
+            },
+            kick: {
+                label: 'Kick', color: '#53fc18',
+                box: [1.333, 0, 21.334, 24],
+                art: (c, glow) =>
+                    `<path ${glow} fill="${c}" d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/>`,
+            },
+        };
+
+        // Glow del logo, en unidades del viewBox (el logo mide 24 de alto).
+        const GLOW_STD = 0.9;   // desvío del desenfoque
+        const GLOW_PAD = 3;     // margen del viewBox para que el halo no se corte
+        // Alto del logo: acompaña al bloque de texto, entre estos límites (en em del mensaje).
+        // Después se multiplica por el "Tamaño del logo" del formulario.
+        const LOGO_MIN_EM = 1.85;
+        const LOGO_MAX_EM = 3;
+        // Cuánto puede invadir el logo el relleno de arriba y abajo, en total, antes de que la
+        // caja crezca. Con el tamaño por defecto, en una línea, entra justo.
+        const LOGO_OVERHANG_EM = 0.75;
+
+        const SHOW_BADGES = false;
 
         const BADGES = [
             { id: 'broadcaster', label: 'Streamer', img: 'https://static-cdn.jtvnw.net/badges/v1/5527c58c-fb7d-422d-b71b-f309dcb85cc1/2' },
@@ -184,8 +222,8 @@
         ];
 
         const EMOTES = {
-            'cyberNahirCool': 'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_11807af4d2ad4b5a847568f8537b86d9/default/light/1.0',
-            'cyberNahirMueve': 'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_1305f1653d4247bd9b66625f9f3f8902/default/light/1.0',
+            'cyberNahirCool': 'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_11807af4d2ad4b5a847568f8537b86d9/default/light/3.0',
+            'cyberNahirMueve': 'https://static-cdn.jtvnw.net/emoticons/v2/emotesv2_1305f1653d4247bd9b66625f9f3f8902/default/light/3.0',
             'Kappa': '😏', '4Head': '😄',
             'OMEGALUL': '🤣', 'PepeHands': '😢', 'Sadge': '😔', 'monkaS': '😰',
             'EZ': '😎', 'HeyGuys': '👋', 'BibleThump': '😭', 'ResidentSleeper': '😴',
@@ -193,45 +231,72 @@
             // ':)': '🙂', ':D': '😁', ':(': '😢', ':O': '😮', ';)': '😉', '<3': '❤️',
         };
 
+        let platform = 'twitch';
         let selectedBadges = new Set();
 
         document.addEventListener('DOMContentLoaded', () => {
-            buildDots();
+            buildPlatformControls();
+            initStyleControls();
             buildBadges();
+            document.getElementById('badgeField').hidden = !SHOW_BADGES;
             initBoxControls();
             render();
+            // Hasta que carga Montserrat el texto se mide con la fuente de reemplazo.
+            document.fonts.ready.then(render);
         });
 
-        function buildDots() {
-            const wrap = document.getElementById('colorDots');
-            PRESET_COLORS.forEach((c, i) => {
-                const d = document.createElement('div');
-                d.className = 'dot' + (i === 0 ? ' active' : '');
-                d.style.background = c;
-                if (c === '#ffffff') d.style.outline = '1px solid #aaa';
-                d.title = c;
-                d.onclick = () => {
-                    document.getElementById('colorHex').value = c;
-                    document.getElementById('colorPicker').value = c;
-                    wrap.querySelectorAll('.dot').forEach(x => x.classList.remove('active'));
-                    d.classList.add('active');
-                    render();
-                };
-                wrap.appendChild(d);
+        // Logo de la plataforma como SVG. Con glow, el viewBox suma GLOW_PAD por lado
+        // para que el halo entre en la imagen. En el mensaje va como <img> (ver render()).
+        function logoSvg(key, glow) {
+            const p = PLATFORMS[key];
+            const [x, y, w, h] = p.box;
+            const pad = glow ? GLOW_PAD : 0;
+            const id = 'glow-' + key;
+            const defs = glow
+                ? `<defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">` +
+                  `<feGaussianBlur stdDeviation="${GLOW_STD}" result="b"/>` +
+                  `<feComponentTransfer in="b" result="halo"><feFuncA type="linear" slope="0.85"/></feComponentTransfer>` +
+                  `<feMerge><feMergeNode in="halo"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+                : '';
+            // width/height dan a la imagen un tamaño propio con la proporción del viewBox:
+            // html2canvas recorta la imagen con ese tamaño, y sin él el logo sale corrido.
+            const vw = w + 2 * pad, vh = h + 2 * pad;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - pad} ${y - pad} ${vw} ${vh}" width="${vw * 20}" height="${vh * 20}" aria-hidden="true">` +
+                defs + p.art(p.color, glow ? `filter="url(#${id})"` : '') + '</svg>';
+        }
+
+        function buildPlatformControls() {
+            const seg = document.getElementById('platformSeg');
+            Object.entries(PLATFORMS).forEach(([key, p]) => {
+                const opt = document.createElement('label');
+                opt.className = 'seg-opt';
+                opt.innerHTML = `<input type="radio" name="platform" value="${key}" ${key === platform ? 'checked' : ''}/>` +
+                    `<span class="seg-icon">${logoSvg(key, false)}</span>${p.label}`;
+                opt.querySelector('input').addEventListener('change', () => { platform = key; render(); });
+                seg.appendChild(opt);
             });
         }
 
-        function onHexInput() {
-            const v = document.getElementById('colorHex').value;
-            if (/^#[0-9a-f]{6}$/i.test(v)) {
-                document.getElementById('colorPicker').value = v;
-                render();
-            }
+        // Tamaño del texto y del logo. Todo el mensaje está en em, así que el texto escala
+        // también el relleno, el glow y el logo; el del logo es un factor aparte encima de eso.
+        function initStyleControls() {
+            const bind = (id, fmt, apply) => {
+                const inp = document.getElementById(id);
+                const out = document.getElementById(id + 'Val');
+                const update = () => {
+                    const v = Number(inp.value);
+                    out.textContent = fmt(v);
+                    inp.style.setProperty('--pct', (v - inp.min) / (inp.max - inp.min) * 100 + '%');
+                    apply(v);
+                };
+                inp.addEventListener('input', update);
+                update();
+            };
+            bind('fontSize', v => v + 'px', v => { msgEl().style.fontSize = v + 'px'; applyBox(); });
+            bind('logoScale', v => v + '%', () => applyBox());
         }
-        function onPickerInput() {
-            document.getElementById('colorHex').value = document.getElementById('colorPicker').value;
-            render();
-        }
+
+        const logoScale = () => Number(document.getElementById('logoScale').value) / 100;
 
         function buildBadges() {
             const grid = document.getElementById('badgeGrid');
@@ -257,19 +322,25 @@
         function getBgColor() {
             const s = document.getElementById('bgStyle').value;
             const cs = getComputedStyle(document.documentElement);
+            if (s === 'black') return '#000000';
             if (s === 'chat') return cs.getPropertyValue('--chat-bg').trim();
             if (s === 'dark') return '#0e0e10';
             if (s === 'white') return '#ffffff';
             if (s === 'transparent') return null; // null = transparent for html2canvas
             if (s === 'custom') return document.getElementById('bgCustom').value;
-            return '#18181b';
+            return '#000000';
         }
 
         function getBgCss() {
             const s = document.getElementById('bgStyle').value;
             if (s === 'transparent')
                 return 'repeating-conic-gradient(#888 0% 25%, #ccc 0% 50%) 0 0 / 12px 12px';
-            return getBgColor() || '#18181b';
+            return getBgColor() || '#000000';
+        }
+
+        function hexToRgba(hex, a) {
+            const n = parseInt(hex.slice(1), 16);
+            return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
         }
 
         function escHtml(t) {
@@ -278,14 +349,19 @@
         function parseText(raw) {
             return escHtml(raw).replace(/\S+/g, w => {
                 const k = w.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-                return EMOTES[k] ? `<span title="${k}"><img style="position:relative;top:8px;" src="${EMOTES[k]}" /></span>` : w;
+                const e = EMOTES[k];
+                if (!e) return w;
+                return e.startsWith('http')
+                    ? `<img class="emote" src="${e}" alt="${k}" title="${k}" crossorigin="anonymous"/>`
+                    : `<span title="${k}">${e}</span>`;
             });
         }
 
         // Tamaño de la caja del mensaje. null = automático (se ajusta al contenido).
         const box = { w: null, h: null };
-        const BOX_MIN_W = 80;
-        const BOX_MAX_H = 480;
+        const BOX_MIN_W = 120;
+        const BOX_MAX_W = 1600;
+        const BOX_MAX_H = 800;
         const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
         const msgEl = () => document.getElementById('msgRender');
 
@@ -293,20 +369,54 @@
             return Number(document.getElementById('radius').value) || 0;
         }
 
-        // Ancho disponible dentro del lienzo de la vista previa.
-        function maxBoxW() {
-            const pb = document.getElementById('previewBox');
-            const cs = getComputedStyle(pb);
-            return Math.floor(pb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-        }
-
         function applyBox() {
             const el = msgEl();
             el.classList.toggle('fit', box.w === null);
-            el.style.width = box.w === null ? '' : Math.min(box.w, maxBoxW()) + 'px';
+            // Con ancho fijo la caja puede pasar el ancho del lienzo: el lienzo hace scroll.
+            document.getElementById('msgStage').classList.toggle('sized', box.w !== null);
+            el.style.width = box.w === null ? '' : box.w + 'px';
             // min-height y no height: si el texto necesita más alto, la caja crece y nunca lo corta.
             el.style.minHeight = box.h === null ? '' : box.h + 'px';
+            sizeLogo();
             syncSizeInputs();
+        }
+
+        // El logo acompaña al alto del texto (una línea: ~2 líneas de alto; varias: todo el bloque).
+        // Cambiar el alto del logo cambia su ancho y eso puede re-acomodar el texto, por eso
+        // se repite hasta que el alto se estabiliza.
+        function sizeLogo() {
+            const el = msgEl();
+            const svg = el.querySelector('.msg-logo img');
+            const line = el.querySelector('.msg-line');
+            if (!svg || !line) return;
+            const fs = parseFloat(getComputedStyle(el).fontSize);
+            const k = logoScale();
+            const [, , bw, bh] = PLATFORMS[platform].box;
+            // El contenedor mide lo que ocupa el dibujo y la imagen (dibujo + margen del glow)
+            // va posicionada encima.
+            const set = h => {
+                const u = h / bh, pad = GLOW_PAD * u;
+                // Alto del contenedor: lo que el logo no puede invadir del relleno.
+                // Un logo agrandado hace crecer la caja en vez de salirse de ella.
+                const boxH = Math.max(0, h - LOGO_OVERHANG_EM * fs);
+                const wrap = svg.parentNode;
+                wrap.style.width = bw * u + 'px';
+                wrap.style.height = boxH + 'px';
+                svg.style.width = (bw * u + 2 * pad) + 'px';
+                svg.style.height = (h + 2 * pad) + 'px';
+                svg.style.left = -pad + 'px';
+                svg.style.top = (boxH - h) / 2 - pad + 'px';
+            };
+            // El alto del texto se mide sin el aporte del logo a la fila.
+            const textH = () => line.offsetHeight;
+            let h = LOGO_MIN_EM * fs * k;
+            for (let i = 0; i < 4; i++) {
+                set(h);
+                const next = k * clamp(textH() - 0.25 * fs, LOGO_MIN_EM * fs, LOGO_MAX_EM * fs);
+                if (Math.abs(next - h) < 0.5) break;
+                h = next;
+            }
+            set(h);
         }
 
         // Los campos muestran siempre el tamaño real de la caja (el que va a tener el PNG),
@@ -339,7 +449,7 @@
                 const inp = document.getElementById(id);
                 inp.addEventListener('input', () => {
                     const v = parseInt(inp.value, 10);
-                    if (Number.isFinite(v)) { box[key] = Math.round(clamp(v, lo, hi())); applyBox(); }
+                    if (Number.isFinite(v)) { box[key] = Math.round(clamp(v, lo, hi)); applyBox(); }
                 });
                 // Al salir del campo: vacío vuelve a automático; si no, se muestra el valor real.
                 inp.addEventListener('change', () => {
@@ -349,8 +459,8 @@
                 });
                 inp.addEventListener('blur', syncSizeInputs);
             };
-            bindSize('boxW', 'w', BOX_MIN_W, maxBoxW);
-            bindSize('boxH', 'h', 0, () => BOX_MAX_H);
+            bindSize('boxW', 'w', BOX_MIN_W, BOX_MAX_W);
+            bindSize('boxH', 'h', 0, BOX_MAX_H);
 
             document.getElementById('radius').addEventListener('input', onRadiusInput);
             onRadiusInput();
@@ -369,7 +479,7 @@
                     stage.classList.add('resizing');
 
                     const move = ev => {
-                        if (dir.includes('e')) box.w = Math.round(clamp(start.w + ev.clientX - start.x, BOX_MIN_W, maxBoxW()));
+                        if (dir.includes('e')) box.w = Math.round(clamp(start.w + ev.clientX - start.x, BOX_MIN_W, BOX_MAX_W));
                         if (dir.includes('s')) box.h = Math.round(clamp(start.h + ev.clientY - start.y, 0, BOX_MAX_H));
                         applyBox();
                     };
@@ -385,47 +495,54 @@
                 });
             });
 
-            // Las imágenes (insignias, emotes) cambian el tamaño al terminar de cargar.
             new ResizeObserver(syncSizeInputs).observe(msgEl());
             window.addEventListener('resize', applyBox);
         }
 
         function render() {
             const username = document.getElementById('username').value.trim() || 'Anonymous';
-            const color = document.getElementById('colorHex').value || '#9147ff';
+            const color = PLATFORMS[platform].color;
             const text = document.getElementById('msgText').value.trim();
             const el = msgEl();
 
             el.style.background = getBgCss();
+            el.style.setProperty('--name', color);
+            el.style.setProperty('--name-glow', hexToRgba(color, 0.55));
+            el.style.setProperty('--name-core', hexToRgba(color, 0.9));
 
             if (!text) {
-                el.innerHTML = '<div class="msg-line"><span style="color:#6e6e83;font-size:.8rem;">Escribe algo para ver la vista previa…</span></div>';
+                el.innerHTML = '<div class="msg-line msg-empty">Escribe algo para ver la vista previa…</div>';
                 applyBox();
                 return;
             }
 
             let html = '';
 
-            if (selectedBadges.size > 0) {
+            if (SHOW_BADGES && selectedBadges.size > 0) {
                 html += '<span class="msg-badges-inline">';
                 BADGES.forEach(b => {
                     if (selectedBadges.has(b.id))
-                        html += `<img src="${b.img}" alt="${b.label}" title="${b.label}" width="16" height="16" crossorigin="anonymous"/>`;
+                        html += `<img src="${b.img}" alt="${b.label}" title="${b.label}" crossorigin="anonymous"/>`;
                 });
                 html += '</span>';
             }
 
-            html += `<span class="msg-author-inline" style="color:${color}">${escHtml(username)}</span>`;
-            html += `<span class="msg-colon-inline">:</span>`;
-            html += `<span class="msg-text-inline">${parseText(text)}</span>`;
+            html += `<span class="msg-author">${escHtml(username)}:</span> `;
+            html += `<span class="msg-text">${parseText(text)}</span>`;
 
-            el.innerHTML = `<div class="msg-line">${html}</div>`;
+            // El logo va como <img> y no como <svg> inline: así html2canvas lo dibuja como lo
+            // pinta el navegador.
+            const logoSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(logoSvg(platform, true));
+            el.innerHTML = `<div class="msg-row"><span class="msg-logo"><img src="${logoSrc}" alt="${PLATFORMS[platform].label}"/></span>` +
+                `<div class="msg-line">${html}</div></div>`;
+            // Las imágenes (insignias, emotes) cambian el alto del texto al terminar de cargar.
+            el.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', applyBox, { once: true }); });
             applyBox();
         }
 
 
         async function capture() {
-            // Wait for images
+            await document.fonts.ready;
             const imgs = [...document.querySelectorAll('#msgRender img')];
             await Promise.all(imgs.map(img =>
                 img.complete ? Promise.resolve() :
@@ -455,6 +572,9 @@
                     allowTaint: false,
                     logging: false,
                     imageTimeout: 8000,
+                    // html2canvas escala el desplazamiento del text-shadow pero no el desenfoque:
+                    // sin esto el glow del PNG sale SCALE veces más fino que en la vista previa.
+                    onclone: doc => doc.getElementById('msgRender').style.setProperty('--gk', SCALE),
                 });
             } finally {
                 el.style.width = prevWidth;
@@ -495,7 +615,7 @@
             try {
                 const canvas = await capture();
                 const a = document.createElement('a');
-                a.download = 'twitch-mensaje.png';
+                a.download = `${platform}-mensaje.png`;
                 a.href = canvas.toDataURL('image/png');
                 a.click();
                 toast('✅ Descargado!');

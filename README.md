@@ -1,11 +1,13 @@
-# Twitch Message Creator
+# Message Creator (Twitch y Kick)
 
-Generador de mensajes de chat de Twitch para el canal de **cybernahir**.
+Generador de mensajes de chat de Twitch y Kick para el canal de **cybernahir**.
 
 Es una web estática (HTML + CSS + JS, sin build ni dependencias que instalar) que permite armar
-un mensaje idéntico a los que aparecen en el chat de Twitch —con nombre de usuario, color,
-insignias y emotes del canal— y descargarlo como imagen PNG lista para usar en redes,
-miniaturas, overlays o clips.
+un mensaje de chat con el logo de la plataforma, nombre de usuario y emotes del canal, con
+efecto glow, y descargarlo como imagen PNG lista para usar en redes, miniaturas, overlays o clips.
+
+> La versión anterior (solo Twitch, color libre e insignias) queda guardada en la rama
+> `v1-solo-twitch`.
 
 La herramienta es privada: una edge function de Netlify pide una contraseña antes de servir
 cualquier archivo del sitio. Ver [Acceso con contraseña](#acceso-con-contraseña).
@@ -15,8 +17,11 @@ cualquier archivo del sitio. Ver [Acceso con contraseña](#acceso-con-contraseñ
 ## Características
 
 - **Nombre de usuario personalizable**, con vista previa en tiempo real.
-- **Color del nombre**: paleta de 10 colores predefinidos (los típicos de Twitch), campo hexadecimal manual y selector de color nativo. Los tres inputs quedan sincronizados entre sí.
-- **Insignias (badges)**: se activan/desactivan con un clic y se renderizan a la izquierda del nombre.
+- **Plataforma**: Twitch o Kick. Define el logo que va a la izquierda del mensaje y el color del nombre, que es el oficial de cada marca: violeta Twitch `#9146ff` y verde Kick `#53fc18`.
+- **Tamaño del texto** (12 a 48px, por defecto 20px): escala todo el mensaje, también el relleno, el glow y el logo.
+- **Tamaño del logo** (50% a 200%): agranda o achica el logo sobre su tamaño automático. Si el logo pasa el alto disponible, la caja crece.
+- **Estilo del mensaje**: fondo negro, tipografía **Montserrat** bold y glow suave en el logo, el nombre y el texto. El logo acompaña el alto del texto: en una línea es más alto que el texto; en varias, ocupa el bloque.
+- **Insignias (badges)**: *ocultas por ahora* (`SHOW_BADGES = false` en `index.html`). El código sigue completo:
   - Insignias globales de Twitch: Streamer, Mod, VIP, Sub, Fundador, Partner, Prime, Staff, Bits, Artista y Super Mod (imágenes servidas desde el CDN oficial de Twitch).
   - Insignias de suscripción propias del canal (`icons-sub/`): 0, 2, 3, 6, 9, 12, 18, 24, 30 y 36 meses.
 - **Emotes**: al escribir el nombre de un emote en el mensaje, éste se reemplaza automáticamente por su imagen o emoji.
@@ -25,8 +30,8 @@ cualquier archivo del sitio. Ver [Acceso con contraseña](#acceso-con-contraseñ
 - **Modo claro / oscuro**, con la paleta de colores de Twitch en ambos temas.
 - **Descarga en PNG** del mensaje renderizado, capturado con `html2canvas` a escala 3x (alta resolución).
 - **Formato de la imagen**, editable antes de descargar:
-  - *Tamaño*: por defecto la caja se ajusta al texto. Se puede agrandar o achicar arrastrando las manijas del borde derecho, del borde inferior o de la esquina, o escribiendo ancho y alto en píxeles. El PNG sale con esas medidas (a escala 3x). El alto nunca baja del que necesita el texto. "Ajustar al texto" vuelve al tamaño automático.
-  - *Esquinas*: radio de 0 a 40px, con vista previa en vivo; las esquinas salen transparentes en el PNG.
+  - *Tamaño*: por defecto la caja se ajusta al texto. Se puede agrandar o achicar arrastrando las manijas del borde derecho, del borde inferior o de la esquina, o escribiendo ancho y alto en píxeles. El ancho puede pasar el de la vista previa (hasta 1600px): el lienzo hace scroll. El PNG sale con esas medidas (a escala 3x). El alto nunca baja del que necesita el texto. "Ajustar al texto" vuelve al tamaño automático.
+  - *Esquinas*: radio de 0 a 80px (por defecto 32px, que en una línea da forma de píldora), con vista previa en vivo; las esquinas salen transparentes en el PNG.
   - La vista previa muestra un damero detrás del mensaje para ver exactamente los límites de lo que se descarga.
 - **Diseño responsive**: en pantallas menores a 780px la vista previa pasa arriba del formulario.
 
@@ -70,9 +75,8 @@ así que es la forma de probar el login tal como va a funcionar en producción.
 
 1. Entrar con la contraseña.
 2. Escribir el nombre de usuario.
-3. Elegir el color del nombre (paleta, hex o color picker).
+3. Elegir la plataforma (Twitch o Kick) y, si hace falta, ajustar el tamaño del texto y del logo.
 4. Escribir el mensaje. Si incluye el nombre de un emote soportado, se convierte solo.
-5. Activar las insignias que correspondan.
 6. Revisar la vista previa y presionar **Descargar mensaje (.png)**.
 
 ---
@@ -167,14 +171,20 @@ twitch-message-generator/
 ## Detalles técnicos
 
 - **Sin dependencias locales.** La única librería externa es
-  [html2canvas 1.4.1](https://html2canvas.hertzen.com/), cargada por CDN, y la tipografía
-  **Inter** desde Google Fonts.
+  [html2canvas 1.4.1](https://html2canvas.hertzen.com/), cargada por CDN, y las tipografías
+  **Inter** (interfaz) y **Montserrat** (mensaje) desde Google Fonts.
 - **Renderizado**: la función `render()` reconstruye el HTML del mensaje en cada `input`,
   escapando el texto del usuario (`escHtml`) antes de reemplazar los emotes, para evitar
   inyección de HTML.
 - **Captura**: `capture()` espera a que todas las imágenes del mensaje terminen de cargar y
   luego llama a `html2canvas` con `scale: 3` y `useCORS: true` sobre el nodo `#msgRender`,
   que es el único elemento que se exporta.
+- **Glow**: el del texto es `text-shadow`; el del logo, un filtro SVG dentro del propio SVG
+  (html2canvas no aplica `filter` de CSS). html2canvas escala el desplazamiento de las sombras
+  pero no su desenfoque, así que `capture()` multiplica el desenfoque por la escala en el clon
+  que captura (variable CSS `--gk`); si no, el PNG saldría con un glow tres veces más fino.
+- **Logo en el PNG**: va como `<img>` con el SVG en data URL y con `width`/`height` propios.
+  Como `<svg>` inline, o sin tamaño intrínseco, html2canvas lo dibuja corrido y de otro tamaño.
 - **Temas**: se manejan con el atributo `data-theme` en `<html>` y variables CSS
   (`--bg`, `--surface`, `--chat-bg`, `--purple`, etc.).
 
@@ -184,14 +194,17 @@ twitch-message-generator/
   del emote en el CDN de Twitch o directamente un emoji.
 - **Una insignia nueva**: agregar una entrada `{ id, label, img }` al array `BADGES`.
   Para insignias del canal, dejar el PNG en `icons-sub/` y apuntar `img` a esa ruta.
-- **Un color de la paleta**: agregarlo al array `PRESET_COLORS`.
+- **Una plataforma**: agregar una entrada al objeto `PLATFORMS` con su color y su logo
+  (`box` es la caja del dibujo en unidades del viewBox; `art` devuelve los paths).
 
 ---
 
 ## Funcionalidad presente pero desactivada
 
-En el código hay dos features implementadas que hoy no están visibles en la interfaz.
+En el código hay features implementadas que hoy no están visibles en la interfaz.
 Se dejan documentadas por si se quieren reactivar:
+
+- **Insignias**: se reactivan con `SHOW_BADGES = true` en [index.html](index.html).
 
 - **Selector de fondo del mensaje** (`#bgStyle`): permite elegir entre fondo tipo chat de Twitch,
   negro `#0e0e10`, transparente (con checkerboard), blanco o un color personalizado.
